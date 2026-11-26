@@ -201,6 +201,7 @@
     const progress = state.progress;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    const mobile = vw <= 820;
 
     figureEls.forEach((fig, idx) => {
       // Forward circular slot: 0 = front, 1..3.5 = receding right, -1.5..0 = zooming past left
@@ -212,42 +213,71 @@
       if (slot < 0) {
         // Outgoing figure zooming past camera to the left (clamped at slot = -1)
         const t = Math.min(1, Math.abs(slot));
-        xVw = -25 * t;
-        ySvh = 8 * t;
-        scale = 1 + 0.42 * t;
+        xVw = (mobile ? -48 : -25) * t;
+        ySvh = (mobile ? 5 : 8) * t;
+        scale = 1 + (mobile ? 0.5 : 0.42) * t;
         blurPx = 12 * t;
         opacity = Math.max(0, 1 - t * 1.15);
         zIndex = 30;
       } else {
-        // Depth slots 0, 1, 2, 3, 3.5 receding diagonally right-up
         const d = slot;
-        if (d <= 1) {
-          xVw = 18 * d;
-          ySvh = -5 * d;
-          scale = 1 - 0.28 * d;
-          blurPx = 2 * d;
-          opacity = 1;
-        } else if (d <= 2) {
-          const k = d - 1;
-          xVw = 18 + 10.5 * k;
-          ySvh = -5 - 4.5 * k;
-          scale = 0.72 - 0.19 * k;
-          blurPx = 2 + 3 * k;
-          opacity = 1 - 0.08 * k;
-        } else if (d <= 3) {
-          const k = d - 2;
-          xVw = 28.5 + 7 * k;
-          ySvh = -9.5 - 3.5 * k;
-          scale = 0.53 - 0.13 * k;
-          blurPx = 5 + 4 * k;
-          opacity = 0.92 - 0.22 * k;
+        if (mobile) {
+          if (d <= 1) {
+            xVw = 36 * d;
+            ySvh = -3 * d;
+            scale = 1 - 0.34 * d;
+            blurPx = 2 * d;
+            opacity = 1;
+          } else if (d <= 2) {
+            const k = d - 1;
+            xVw = 36 + 19 * k;
+            ySvh = -3 - 3 * k;
+            scale = 0.66 - 0.2 * k;
+            blurPx = 2 + 3 * k;
+            opacity = 1 - 0.15 * k;
+          } else if (d <= 3) {
+            const k = d - 2;
+            xVw = 55 + 13 * k;
+            ySvh = -6 - 2 * k;
+            scale = 0.46 - 0.12 * k;
+            blurPx = 5 + 4 * k;
+            opacity = Math.max(0, 0.85 * (1 - k));
+          } else {
+            xVw = 68;
+            ySvh = -8;
+            scale = 0.34;
+            blurPx = 9;
+            opacity = 0;
+          }
         } else {
-          const k = Math.min(1, (d - 3) * 2);
-          xVw = 35.5 + 4 * k;
-          ySvh = -13 - 2 * k;
-          scale = 0.4 - 0.06 * k;
-          blurPx = 9 + 3 * k;
-          opacity = Math.max(0, 0.7 * (1 - k));
+          if (d <= 1) {
+            xVw = 18 * d;
+            ySvh = -5 * d;
+            scale = 1 - 0.28 * d;
+            blurPx = 2 * d;
+            opacity = 1;
+          } else if (d <= 2) {
+            const k = d - 1;
+            xVw = 18 + 10.5 * k;
+            ySvh = -5 - 4.5 * k;
+            scale = 0.72 - 0.19 * k;
+            blurPx = 2 + 3 * k;
+            opacity = 1 - 0.08 * k;
+          } else if (d <= 3) {
+            const k = d - 2;
+            xVw = 28.5 + 7 * k;
+            ySvh = -9.5 - 3.5 * k;
+            scale = 0.53 - 0.13 * k;
+            blurPx = 5 + 4 * k;
+            opacity = 0.92 - 0.22 * k;
+          } else {
+            const k = Math.min(1, (d - 3) * 2);
+            xVw = 35.5 + 4 * k;
+            ySvh = -13 - 2 * k;
+            scale = 0.4 - 0.06 * k;
+            blurPx = 9 + 3 * k;
+            opacity = Math.max(0, 0.7 * (1 - k));
+          }
         }
         zIndex = Math.round(20 - d * 4);
       }
@@ -425,6 +455,8 @@
     let startX = 0;
     let startProg = 0;
     let dragged = false;
+    let pointerId = null;
+    let clickedFigIdx = -1;
 
     stage.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".rw-spot")) return;
@@ -432,8 +464,10 @@
       dragged = false;
       startX = e.clientX;
       startProg = state.progress;
+      pointerId = e.pointerId;
+      const fig = e.target.closest(".rw-figure");
+      clickedFigIdx = fig ? figureEls.indexOf(fig) : -1;
       if (railTween) railTween.kill();
-      stage.setPointerCapture(e.pointerId);
     });
 
     stage.addEventListener("pointermove", (e) => {
@@ -442,6 +476,11 @@
         if (!dragged && Math.abs(dx) > 6) {
           dragged = true;
           root.classList.add("is-drag");
+          if (pointerId !== null) {
+            try {
+              stage.setPointerCapture(pointerId);
+            } catch {}
+          }
         }
         if (dragged) {
           state.progress = startProg - dx / 260;
@@ -466,6 +505,8 @@
       }
       if (dragged) {
         goToLook(Math.round(state.progress));
+      } else if (clickedFigIdx !== -1 && clickedFigIdx !== state.activeIndex) {
+        goToLook(clickedFigIdx);
       }
     };
 
