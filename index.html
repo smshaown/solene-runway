@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solène — Resort 2027 Lookbook</title>
+  <meta
+    name="description"
+    content="Solène Resort 2027 runway lookbook. Soft tailoring for long days — five editorial looks in linen, knit, silk, and leather."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='16' fill='%231d1a17'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f6f1ea' font-family='Georgia,serif' font-style='italic' font-size='18'>S</text></svg>"
+  />
+
+  <!-- Google Fonts: Instrument Serif & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./styles/solene.css" />
+</head>
+<body>
+  <main>
+    <section class="rw" id="rwRoot" style="--tone: #e9dfd0" aria-label="Solène Resort 2027 Lookbook">
+      <div class="rw-grain" aria-hidden="true"></div>
+
+      <!-- Top Navigation Bar -->
+      <header class="rw-bar">
+        <a class="rw-brand" href="#top">Solène</a>
+        <nav class="rw-nav" aria-label="Main">
+          <a href="#collection">Collection</a>
+          <a href="#lookbook" aria-current="page">Lookbook</a>
+          <a href="#atelier">Atelier</a>
+          <a href="#journal">Journal</a>
+        </nav>
+        <button
+          type="button"
+          class="rw-bag"
+          id="bagTrigger"
+          aria-label="Bag, 0 items"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+        >
+          Bag <span id="bagCount">0</span>
+        </button>
+      </header>
+
+      <!-- Editorial Intro -->
+      <div class="rw-intro">
+        <p class="rw-season">Resort 2027 · The lookbook</p>
+        <h1 class="rw-title">
+          <span><i>Soft tailoring</i></span>
+          <span><i>for long days.</i></span>
+        </h1>
+      </div>
+
+      <!-- Giant Faint Serif Numeral -->
+      <div class="rw-numeral" aria-hidden="true">
+        <span id="numeralTrack" style="--n: 0">
+          <b>01</b><b>02</b><b>03</b><b>04</b><b>05</b>
+        </span>
+      </div>
+
+      <!-- Floor & Spotlight Layers -->
+      <div class="rw-floor" aria-hidden="true"></div>
+      <div class="rw-pool" aria-hidden="true"></div>
+
+      <!-- 3D Diagonal Runway Stage -->
+      <div
+        class="rw-stage"
+        id="rwStage"
+        tabindex="0"
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Looks"
+      ></div>
+
+      <!-- Bottom-Left Active Look Summary -->
+      <div class="rw-look" id="rwLookInfo">
+        <p class="rw-count"><span id="lookIndexLabel">Look 01</span> <span>/ 05</span></p>
+        <h2 class="rw-name"><span id="lookName">Sand</span></h2>
+        <p class="rw-line" id="lookLine"></p>
+        <button type="button" class="rw-all" id="addLookBtn">
+          <span>Add the look</span>
+          <span id="lookTotal">$630</span>
+        </button>
+      </div>
+
+      <!-- Right-Side Floating Piece Cards -->
+      <ul class="rw-pieces" id="rwPiecesList" aria-label="Pieces in look 1"></ul>
+
+      <!-- Bottom Center Step Controls -->
+      <div class="rw-step">
+        <button type="button" id="prevBtn" aria-label="Previous look">&larr;</button>
+        <div class="rw-ticks" id="rwTicks" role="tablist" aria-label="Choose a look"></div>
+        <button type="button" id="nextBtn" aria-label="Next look">&rarr;</button>
+      </div>
+
+      <!-- Bottom-Right Drag Hint -->
+      <p class="rw-hint" aria-hidden="true"><i></i> Drag to walk the runway</p>
+
+      <!-- Bag Drawer -->
+      <aside
+        class="rw-bag-drawer"
+        id="bagDrawer"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+        aria-label="Shopping bag"
+      >
+        <button type="button" class="rw-bag-close" id="closeBagBtn" aria-label="Close bag">&times;</button>
+        <p class="rw-count">Your Bag</p>
+        <h2 class="rw-bag-title">Selected pieces</h2>
+        <div class="rw-bag-empty" id="bagEmpty">
+          <p>Your bag is empty</p>
+          <span>Add a piece or full look from the runway.</span>
+        </div>
+        <ul class="rw-bag-items" id="bagItems"></ul>
+        <div class="rw-bag-foot" id="bagFoot" hidden>
+          <div>
+            <span>Subtotal</span>
+            <b id="bagSubtotal">$0</b>
+          </div>
+          <button type="button" class="rw-all" id="checkoutBtn">
+            <span>Checkout</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="rw-toast" id="rwToast" hidden role="status" aria-live="polite">
+    <p>
+      <span id="toastMsg">Added to bag</span>
+      <button type="button" id="toastViewBag">View bag</button>
+    </p>
+  </div>
+  <div class="rw-sr" id="srAnnouncer" aria-live="polite"></div>
+
+  <!-- GSAP 3.12.5 -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="./js/looks-data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
