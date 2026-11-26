@@ -203,15 +203,15 @@
     const vh = window.innerHeight;
 
     figureEls.forEach((fig, idx) => {
-      // Forward circular slot: 0 = front, 1..3 = receding right, -1 = zooming past left
+      // Forward circular slot: 0 = front, 1..3.5 = receding right, -1.5..0 = zooming past left
       let slot = ((idx - progress) % total + total) % total;
-      if (slot > total - 1) slot -= total; // e.g., -1..0 when transitioning
+      if (slot >= total - 1.5) slot -= total;
 
       let xVw, ySvh, scale, blurPx, opacity, zIndex;
 
       if (slot < 0) {
-        // Outgoing figure zooming past camera to the left
-        const t = Math.abs(slot); // 0..1
+        // Outgoing figure zooming past camera to the left (clamped at slot = -1)
+        const t = Math.min(1, Math.abs(slot));
         xVw = -25 * t;
         ySvh = 8 * t;
         scale = 1 + 0.42 * t;
@@ -219,7 +219,7 @@
         opacity = Math.max(0, 1 - t * 1.15);
         zIndex = 30;
       } else {
-        // Depth slots 0, 1, 2, 3, 4 receding diagonally right-up
+        // Depth slots 0, 1, 2, 3, 3.5 receding diagonally right-up
         const d = slot;
         if (d <= 1) {
           xVw = 18 * d;
@@ -242,12 +242,12 @@
           blurPx = 5 + 4 * k;
           opacity = 0.92 - 0.22 * k;
         } else {
-          const k = Math.min(1, d - 3);
-          xVw = 35.5 - 60.5 * k;
-          ySvh = -13 + 21 * k;
-          scale = 0.4;
+          const k = Math.min(1, (d - 3) * 2);
+          xVw = 35.5 + 4 * k;
+          ySvh = -13 - 2 * k;
+          scale = 0.4 - 0.06 * k;
           blurPx = 9 + 3 * k;
-          opacity = Math.max(0, 0.7 * (1 - k * 1.4));
+          opacity = Math.max(0, 0.7 * (1 - k));
         }
         zIndex = Math.round(20 - d * 4);
       }
